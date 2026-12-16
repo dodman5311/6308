@@ -68,6 +68,7 @@ function FunBucks:GameInit()
 	Net:Connect("RecieveFunBucks", function(player: Player, amount: number)
 		local funBucks = CheckFunBucks(player)
 		player:SetAttribute("FunBucks", funBucks + amount)
+		print(player:GetAttribute("FunBucks"))
 	end)
 
 	Net:Connect("SpendFunBucks", function(player: Player, amount: number)

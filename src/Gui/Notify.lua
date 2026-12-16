@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 
 --// Instances
 local Globals = require(ReplicatedStorage.Shared.Globals)
+local Timer = require(ReplicatedStorage.Vendor.Timer)
 local camera = workspace.CurrentCamera
 
 local assets = ReplicatedStorage.Assets
@@ -26,7 +27,7 @@ local util = require(Globals.Vendor.Util)
 
 --// Functions
 
-function module.Init(player, ui, frame)
+function module.Init(player: Player, ui, frame)
 	for _, v in ipairs(frame.Gui:GetChildren()) do
 		if not v:IsA("Frame") then
 			continue
@@ -36,6 +37,11 @@ function module.Init(player, ui, frame)
 
 	task.delay(1, function()
 		StarterGui:SetCore("BadgesNotificationsActive", false)
+	end)
+
+	player:GetAttributeChangedSignal("FunBucks"):Connect(function()
+		print("Changed")
+		module.ShowFunBucksAdded(player, ui, frame)
 	end)
 end
 
@@ -249,6 +255,23 @@ function module.ShowWeapon(player, ui, frame, weaponName)
 end
 
 local notiQueue = {}
+local newTimer = Timer:new("FunBucksNoti", 3)
+
+function module.ShowFunBucksAdded(player, ui, frame, amount)
+	local fbFrame = frame.FunBucks
+	local ti = TweenInfo.new(0.5, Enum.EasingStyle.Quart)
+	fbFrame.Visible = true
+
+	fbFrame.Count.Text = player:GetAttribute("FunBucks")
+	util.tween(fbFrame, ti, { Position = UDim2.fromScale(0.5, 0.1) }, false, function()
+		newTimer:Reset()
+		newTimer:Run()
+	end)
+
+	newTimer.Function = function()
+		util.tween(fbFrame, ti, { Position = UDim2.fromScale(0.5, -0.2) })
+	end
+end
 
 function module.AddEntry(player, ui, frame, entryName, important)
 	local noti = frame.Codex:Clone()

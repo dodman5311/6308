@@ -112,6 +112,7 @@ local canBlock = true
 local overchargeDebounce = false
 
 local ISevenBlock = false
+local hasCleaver = false
 
 local consecutiveHits = 0
 local overchargeValue = Instance.new("NumberValue")
@@ -324,12 +325,12 @@ function module.UpdateAmmo(amount, muleSwitch)
 		return
 	end
 
-	amount = math.round(amount)
+	amount = math.ceil(amount)
 	currentAmmo = amount
 	UIService.doUiAction("HUD", "UpdateAmmo", currentAmmo)
 
 	if
-		GiftsService.CheckGift("Tacticool")
+		(GiftsService.CheckGift("Tacticool") or GiftsService.CheckGift("Resoul"))
 		and module.currentWeapon
 		and currentAmmo == 1
 		and not module.weaponData.HasReloaded
@@ -372,6 +373,51 @@ local function applyUpgrades(weaponName, weaponData)
 			weaponData[i] = v
 		end
 	end
+end
+
+local randomizer = {
+	Damage = NumberRange.new(0, 4),
+	BulletCount = NumberRange.new(0, 3),
+	SplashDamage = NumberRange.new(0, 3),
+	LockAmount = NumberRange.new(0, 3),
+	LockIncrement = NumberRange.new(0, 3),
+	Ammo = NumberRange.new(0, 5),
+	FireDelay = NumberRange.new(0, 2),
+	MaxDistance = NumberRange.new(0, 3),
+	AntiGib = { true, false },
+	BlockTime = NumberRange.new(0, 5),
+	Type = { "Pistol", "AR", "Shotgun", "Melee" },
+	Crosshair = { "Automatic", "Smart", "Melee", "Shotgun", "Accurate" },
+}
+
+local function randomizeWeaponStats()
+	for statName, statValue in pairs(module.weaponData) do
+		local rs = randomizer[statName]
+		if not rs then
+			continue
+		end
+
+		if typeof(rs) == "NumberRange" then
+			local number = rng:NextNumber(rs.Min, rs.Max)
+
+			if statName == "Damage" or statName == "SplashDamage" then
+				module.weaponData[statName] = math.round((module.weaponData[statName] * number) * 10) / 10
+			elseif statName == "BulletCount" then
+				module.weaponData[statName] = math.round(module.weaponData[statName] * number)
+			else
+				module.weaponData[statName] *= number
+			end
+		else
+			module.weaponData[statName] = rs[math.random(1, #rs)]
+		end
+	end
+
+	module.weaponData.Recoil = {
+		RecoilVector = Vector3.new(rng:NextNumber(0, 10), rng:NextNumber(0, 10), rng:NextNumber(0, 10)),
+		RandomVector = Vector3.new(rng:NextNumber(0, 10), rng:NextNumber(0, 10), rng:NextNumber(0, 10)),
+		Magnitude = rng:NextNumber(0, 1),
+		Speed = rng:NextNumber(0, 1),
+	}
 end
 
 function module.EquipWeapon(weaponName, pickupType, element, extraAmmo, hasReloaded)
@@ -424,6 +470,9 @@ function module.EquipWeapon(weaponName, pickupType, element, extraAmmo, hasReloa
 	newWeapon.Parent = viewmodel.Model
 
 	module.weaponData = require(newWeapon.Data)
+	if GiftsService.CheckGift("???") then
+		randomizeWeaponStats()
+	end
 
 	if GiftsService.CheckGift("Dead_Bolt") and module.weaponData.Effect == "Ballistic" then
 		UIService.doUiAction("HUD", "AssignDeadbolt", newWeapon)
@@ -475,6 +524,10 @@ function module.EquipWeapon(weaponName, pickupType, element, extraAmmo, hasReloa
 
 	if GiftsService.CheckGift("War_Drums") then
 		ammoToAdd += module.weaponData.Ammo * 0.75
+	end
+
+	if GiftsService.CheckGift("Red") then
+		ammoToAdd -= module.weaponData.Ammo * 0.9
 	end
 
 	ammoToAdd += GiftsService.CheckCardStack("10_of_Spades")
@@ -534,7 +587,7 @@ function module.EquipWeapon(weaponName, pickupType, element, extraAmmo, hasReloa
 end
 
 local function addPurity(value: number)
-	return math.ceil((value * 0.05) * module.purity)
+	return math.ceil((value * 0.1) * module.purity)
 end
 
 local function ReloadDefault()
@@ -720,6 +773,10 @@ local function completeReload(magSize)
 		ammoToSet += magSize * 0.75
 	end
 
+	if GiftsService.CheckGift("Red") then
+		ammoToSet -= magSize * 0.9
+	end
+
 	module.UpdateAmmo(ammoToSet)
 	module.UpdateSlot()
 
@@ -820,6 +877,14 @@ local function dropLuck(position)
 	end
 
 	dropService.CreateDrop(position, "Luck")
+end
+
+local function dropCleaver(position)
+	if not GiftsService.CheckGift("Why did I take this?") or not ChanceService.checkChance(10) then
+		return
+	end
+
+	dropService.CreateDrop(position, "Cleaver")
 end
 
 local function dropCard(position)
@@ -1034,6 +1099,7 @@ local function awardKill(model: Model, position)
 	dropAmmo(position)
 	dropLuck(position)
 	dropCard(position)
+	dropCleaver(position)
 
 	if
 		GiftsService.CheckGift("Aggressive_Forgery")
@@ -1042,6 +1108,13 @@ local function awardKill(model: Model, position)
 	then
 		dropService.CreateDrop(position, "Armor")
 		UIService.doUiAction("HUD", "ActivateGift", "Aggressive_Forgery")
+	end
+
+	local droppedFunValue = model:GetAttribute("FunValue")
+	if droppedFunValue and not workspace:GetAttribute("IsLapping") then
+		for i = 1, math.random(droppedFunValue.Min, droppedFunValue.Max) do
+			dropService.CreateDrop(position, "FunBucks")
+		end
 	end
 
 	if
@@ -1205,6 +1278,7 @@ function module.dealDamage(cframe, subject, damage, source, element, chanceOverr
 		ComboService.RestartTimer()
 		UIService.doUiAction("HUD", "ShowHit")
 	end
+
 	if not humanoid then
 		return
 	end
@@ -1216,6 +1290,10 @@ function module.dealDamage(cframe, subject, damage, source, element, chanceOverr
 		end
 
 		module.HasHitMachine = true
+	end
+
+	if GiftsService.CheckGift("Glass Cannon") then
+		damage += 2
 	end
 
 	if GiftsService.CheckGift("Strong_Arm") and source == "ThrownWeapon" then
@@ -1292,6 +1370,10 @@ function module.dealDamage(cframe, subject, damage, source, element, chanceOverr
 		and model:GetAttribute("Fire")
 	then
 		UiAnimationService.PlayAnimation(dropService.CreateDrop(cframe.Position, "Ammo").UI.Frame, 0.045, true)
+	end
+
+	if model:GetAttribute("Soul") and GiftsService.CheckGift("Soul Caliber") then
+		damage += 5
 	end
 
 	local critMult = 1
@@ -1506,6 +1588,10 @@ function module.dealDamage(cframe, subject, damage, source, element, chanceOverr
 		end
 	end
 
+	if GiftsService.CheckGift("Leach") then
+		net:RemoteEvent("Damage"):FireServer(player.Character, -totalDamage)
+	end
+
 	return humanoid, subject, totalDamage
 end
 
@@ -1585,7 +1671,7 @@ end
 
 local function checkForGibs()
 	for humanoid, data in pairs(hitHumanoids) do
-		if module.weaponData and module.weaponData.AntiGib then
+		if module.weaponData and (module.weaponData.AntiGib and not GiftsService.CheckGift("Subhuman")) then
 			break
 		end
 
@@ -1870,7 +1956,7 @@ local function FireDefault(extraBullet)
 		return
 	end
 
-	local damageAmount = 1
+	local damageAmount = math.floor(1 + (0.05 * module.purity))
 
 	createKnockback(getRecoilNumber())
 
@@ -2178,6 +2264,10 @@ function module.Fire()
 		return
 	end
 
+	if GiftsService.CheckGift("Red") then
+		module.FireProjectile("LazerusPlasma", 0, 2, 0)
+	end
+
 	if acts:checkAct("IsBlocking", "Reloading") or currentAmmo == 0 then
 		return
 	end
@@ -2229,7 +2319,7 @@ function module.Fire()
 	if deadBoltActive then
 		fireDeadBolt(extraBullet, bulletDamage, module.currentWeapon.Name, module.weaponData["Element"])
 	else
-		for index = 1, bulletCount do
+		for index = 1, math.max(1, bulletCount) do
 			local spread = index == 1 and 0 or index
 
 			if module.currentWeapon.Name == "Mega Shot" and spread ~= 0 then
@@ -2577,6 +2667,14 @@ end
 local gunPointIcon
 
 function module.Throw(outOfAmmo, dontSwitchToDefault)
+	if hasCleaver and GiftsService.CheckGift("Why did I take this?") then
+		UIService.doUiAction("HUD", "UpdateGiftProgress", "Why did I take this?", 0)
+		UIService.doUiAction("HUD", "ActivateGift", "Why did I take this?")
+		module.FireProjectile("Cleaver", 0, 1)
+		hasCleaver = false
+		return
+	end
+
 	if
 		not module.currentWeapon
 		and GiftsService.CheckGift("Gun_Point")
@@ -2779,6 +2877,10 @@ function module.Block()
 
 	local blockTime = punch and 0.5 or module.weaponData.BlockTime
 
+	if GiftsService.CheckGift("Reflection") then
+		blockTime -= blockTime * 0.25
+	end
+
 	acts:createAct("IsBlocking")
 	canBlock = false
 
@@ -2848,6 +2950,14 @@ function module.OnBlock()
 	end
 
 	local parryDamage = 1
+
+	if GiftsService.CheckGift("Reflection") then
+		parryDamage += 5
+	end
+
+	if GiftsService.CheckGift("Reflex") then
+		parryDamage += 1
+	end
 
 	if ISevenBlock then
 		iSevenBlocks += 1
@@ -3407,8 +3517,9 @@ UserInputService.InputBegan:Connect(function(input, gameProcessedEvent)
 		if module.currentWeapon then
 			if GiftsService.CheckGift("TactiAwesome") then
 				reload(true)
-			elseif GiftsService.CheckGift("Tacticool") then
-				reload()
+			elseif GiftsService.CheckGift("Tacticool") and reload() then
+			elseif GiftsService.CheckGift("ReSoul") and reload(true) and ChanceService.checkChance(50, false) then
+				soulsService.RemoveSoul(1)
 			end
 		else
 			acts:createTempAct("Reloading", ReloadDefault, conditions)
@@ -3532,9 +3643,12 @@ signals.ThrowWeapon:Connect(function()
 	if module.currentWeapon then
 		if GiftsService.CheckGift("TactiAwesome") then
 			reload(true)
-		elseif GiftsService.CheckGift("Tacticool") then
-			if not reload() then
-				module.Throw()
+		elseif GiftsService.CheckGift("Tacticool") and reload() then
+		elseif GiftsService.CheckGift("ReSoul") then
+			reload(true)
+
+			if ChanceService.checkChance(50, false) then
+				soulsService.RemoveSoul(1)
 			end
 		else
 			module.Throw()
@@ -3564,6 +3678,11 @@ signals.AddAmmo:Connect(function(mult)
 	amount = math.max((baseAmmo * 0.2) * mult, 1)
 
 	module.AddAmmo(amount)
+end)
+
+signals.AddCleaver:Connect(function()
+	hasCleaver = true
+	UIService.doUiAction("HUD", "UpdateGiftProgress", "Why did I take this?", 1)
 end)
 
 net:Connect("StartExitSequence", function()

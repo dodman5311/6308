@@ -776,7 +776,7 @@ local function createStoredMap()
 	return newStoredMap
 end
 
-function module.proceedToNext(_, onlyLoadMap, toReq: boolean?)
+function module.proceedToNext(_, onlyLoadMap: boolean?, toReq: boolean?, currentLevel: number?)
 	for _, player in ipairs(Players:GetPlayers()) do -- Teleport players to spawn
 		local character = player.Character
 		if not character then
@@ -791,6 +791,10 @@ function module.proceedToNext(_, onlyLoadMap, toReq: boolean?)
 		character:PivotTo(spawnLocation:GetPivot() * CFrame.new(0, 3, 0))
 
 		character.Humanoid.Health = character.Humanoid.MaxHealth
+	end
+
+	if currentLevel then
+		module.CurrentLevel = currentLevel
 	end
 
 	if not onlyLoadMap then
@@ -811,9 +815,6 @@ function module.proceedToNext(_, onlyLoadMap, toReq: boolean?)
 	end
 
 	if toReq then
-		local plusStage = (module.CurrentStage - 1) * 5
-		local level = plusStage + module.CurrentLevel
-
 		requiemShop:EnterShop()
 	end
 

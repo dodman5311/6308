@@ -43,6 +43,7 @@ local function SaveToStore(player: Player, dataStore: DataStore, value)
 end
 
 function module.SaveData(player, dataStoreName, value)
+	print(dataStoreName, value)
 	local startTime = os.clock()
 
 	local dataStore = DataStoreService:GetDataStore(dataStoreName)
@@ -65,6 +66,7 @@ function module.LoadGameData(player)
 	local gameSettings = LoadData(player, DataStoreService:GetDataStore("PlayerSettings")) or {}
 	local gameState = LoadData(player, DataStoreService:GetDataStore("PlayerGameState")) or {}
 	local furthestLevel = LoadData(player, DataStoreService:GetDataStore("PlayerFurthestLevel")) or 0
+	local retryAllowed = LoadData(player, DataStoreService:GetDataStore("RetryAllowed") or false)
 	local codex = LoadData(player, DataStoreService:GetDataStore("PlayerCodex")) or {}
 
 	player:SetAttribute("furthestLevel", furthestLevel)
@@ -77,6 +79,7 @@ function module.LoadGameData(player)
 	player:SetAttribute("MaxHealth", 5)
 	player:SetAttribute("StartingMaxHealth", gameState["MaxHealth"] or 5)
 
+	workspace:SetAttribute("IsLapping", module.gameState["IsLapping"] or false)
 	workspace:SetAttribute("TotalScore", totalScore)
 	workspace:SetAttribute("StoredScore", storedScore)
 	workspace:SetAttribute("DeathCount", deathCount)
@@ -87,7 +90,7 @@ function module.LoadGameData(player)
 
 	mapService.proceedToNext(nil, true)
 
-	net:RemoteEvent("LoadData"):FireClient(player, upgrades, gameState, gameSettings, codex, inventory)
+	net:RemoteEvent("LoadData"):FireClient(player, upgrades, gameState, gameSettings, codex, inventory, retryAllowed)
 	return os.clock() - startTime
 end
 
@@ -120,7 +123,6 @@ function module.saveGameState(player, gameState)
 	SaveToStore(player, dataStore, gameState)
 	SaveToStore(player, totalScore, workspace:GetAttribute("TotalScore"))
 	SaveToStore(player, storedScore, workspace:GetAttribute("StoredScore"))
-
 	print("Game saved in", os.clock() - startTime, gameState)
 
 	net:RemoteEvent("DoUiAction"):FireAllClients("Notify", "GameSaved")

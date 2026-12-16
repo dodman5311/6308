@@ -15,6 +15,7 @@ net:RemoteEvent("ApplyElement")
 local awardKill = net:RemoteEvent("AwardKill")
 
 local doDamage = false
+local onlySoul = false
 
 local elements = require(Globals.Shared.Elements)
 
@@ -53,6 +54,10 @@ function module.applyElement(player, npcModel, elementName)
 		return
 	end
 
+	if onlySoul then
+		elementName = "Soul"
+	end
+
 	local element = elements[elementName]
 
 	if not element then
@@ -86,11 +91,20 @@ net:Connect("GiftAdded", function(_, gift)
 	if gift == "Venom" then
 		doDamage = true
 	end
+
+	if gift == "Soul Caliber" then
+		print("SC ADDED")
+		onlySoul = true
+	end
 end)
 
 net:Connect("GiftRemoved", function(_, gift)
 	if gift == "Venom" then
 		doDamage = false
+	end
+
+	if gift == "Soul Caliber" then
+		onlySoul = false
 	end
 end)
 

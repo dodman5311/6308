@@ -1,14 +1,18 @@
 local module = {}
 --// Services
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 --// Instances
+local client = Players.LocalPlayer.PlayerScripts.Client
 local ChanceService = require(ReplicatedStorage.Vendor.ChanceService)
+local GiftsService = require(client.Services.GiftsService)
 local Globals = require(ReplicatedStorage.Shared.Globals)
+local UIService = require(client.Services.UIService)
 local camera = workspace.CurrentCamera
 
 local assets = ReplicatedStorage.Assets
@@ -222,6 +226,13 @@ function module.ShowLevelEnd(player, ui, frame, levelData)
 	util.tween(EnemiesValue, ti, { Value = levelData.EnemiesKilled }, true)
 	util.PlaySound(sounds.RCoinsSmall, script, 0.05)
 	AddToMaxScore(EnemiesValue.Value, frame)
+
+	if GiftsService.CheckGift("That Should Work") and levelData.EnemiesKilled == 100 then
+		task.wait(0.25)
+		UIService.doUiAction("HUD", "ActivateGift", "That Should Work")
+		util.PlaySound(sounds.RCoinsSmall, script, 0.05)
+		AddToMaxScore(100, frame)
+	end
 
 	task.wait(0.5)
 

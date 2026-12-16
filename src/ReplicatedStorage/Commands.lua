@@ -111,7 +111,10 @@ local commands = {
 				dataStore.SaveData(Player, "PlayerSettings", {})
 				dataStore.SaveData(Player, "PlayerStoredScore", 0)
 				dataStore.SaveData(Player, "PlayerTotalScore", 0)
+				dataStore.SaveData(Player, "PlayerInventory", {})
 				dataStore.SaveData(Player, "ShopUpgrades", {})
+				dataStore.SaveData(Player, "FunBucks", 0)
+				dataStore.SaveData(Player, "CodesRedeemed", {})
 			end,
 		},
 	},

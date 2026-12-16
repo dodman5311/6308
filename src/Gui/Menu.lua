@@ -1331,7 +1331,15 @@ function module.UpdateStats(_, _, frame)
 		statLabel.Visible = crit > 0
 		statLabel.Text = statLabel.Name .. " " .. crit .. "%"
 
-		local totalCrit = weapons.getCritChance("None", 0, statLabel.Name)
+		local weapon = weapons.currentWeapon
+		local weaponName = "None"
+		if weapon and statLabel.Name == weapons.weaponData.Type then
+			weaponName = weapon.Name
+		elseif not weapon and statLabel.Name == "Pistol" then
+			weaponName = "Default"
+		end
+
+		local totalCrit = weapons.getCritChance(weaponName, 0, statLabel.Name)
 		if totalCrit > crit then
 			statLabel.Text = statLabel.Text .. " + " .. totalCrit - crit
 		end
@@ -1386,15 +1394,17 @@ local function loadArsenal(frame)
 
 	local defaultStats = {
 		Type = "Pistol",
-		Damage = 1,
-		FireDelay = workspace:GetAttribute("CleanseAndRepent_Tier") >= 3 and (0.2 / 1.25) or 0.2,
+		Damage = math.floor(1 + (0.05 * weapons.purity)),
+		FireDelay = (workspace:GetAttribute("CleanseAndRepent_Tier") >= 3 and (0.2 / 1.25) or 0.2)
+			/ (1 + (0.05 * weapons.purity)),
 		BulletCount = 1,
 		Crosshair = "Default",
 		Effect = "Ballistic",
 		Recoil = {
 			RecoilVector = Vector3.new(-1.75, 0.3, 0),
 			RandomVector = Vector3.new(0.2, 0.1, 4),
-			Magnitude = workspace:GetAttribute("CleanseAndRepent_Tier") >= 1 and 0.75 or 1,
+			Magnitude = (workspace:GetAttribute("CleanseAndRepent_Tier") >= 1 and 0.75 or 1)
+				/ (1 + (0.05 * weapons.purity)),
 			Speed = 0.75,
 		},
 	}

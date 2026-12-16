@@ -2,6 +2,7 @@ local module = {}
 
 --// Services
 local AnalyticsService = game:GetService("AnalyticsService")
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local collectionService = game:GetService("CollectionService")
@@ -192,6 +193,7 @@ local function onDied(player: Player)
 		mapService.CurrentLevel = 1
 		workspace:SetAttribute("SaveStage", 1)
 
+		workspace:SetAttribute("IsLapping", false)
 		workspace:SetAttribute("TotalScore", 0)
 		workspace:SetAttribute("StoredScore", math.ceil(workspace:GetAttribute("StoredScore") / 2))
 		workspace:SetAttribute("DeathCount", 0)
@@ -260,6 +262,13 @@ net:Connect("SetArmor", setArmor)
 net:Connect("AddArmor", addArmor)
 
 net:Connect("GiftAdded", function(player, gift)
+	if gift == "Glass Cannon" then
+		player:SetAttribute("MaxHealth", 3)
+		if player.Character and player.Character.Humanoid.MaxHealth > 3 then
+			player.Character.Humanoid.MaxHealth = 3
+		end
+	end
+
 	if gift == "Haven" then
 		player.Character:SetAttribute("HasHaven", true)
 	end
@@ -275,10 +284,42 @@ net:Connect("GiftAdded", function(player, gift)
 		resistance += 2
 	end
 
+	if gift == "Favouritism" then
+		local weaponTypes = {
+			"Pistol",
+			"AR",
+			"Shotgun",
+			"Melee",
+		}
+		local weaponType = weaponTypes[math.random(1, 4)]
+		for _, weapon in ipairs(ReplicatedStorage.Assets.Models.Weapons:GetChildren()) do
+			local data = require(weapon.Data)
+			if data.Type == weaponType then
+				continue
+			end
+
+			local pickup = ReplicatedStorage.Assets.Models.WeaponPickups:FindFirstChild(weapon.Name)
+			if pickup then
+				pickup.Parent = ReplicatedStorage.Assets.Models.Favoritism
+			end
+		end
+
+		local plusStage = (mapService.CurrentStage - 1) * 5
+		local level = plusStage + mapService.CurrentLevel
+		for _, weapon in ipairs(CollectionService:GetTagged("Weapon")) do
+			weapon:Destroy()
+		end
+		spawners.spawnWeapons(level)
+	end
+
 	humanoid:SetAttribute("Resistance", resistance)
 end)
 
 net:Connect("GiftRemoved", function(player, gift)
+	if gift == "Glass Cannon" then
+		player:SetAttribute("MaxHealth", 5)
+	end
+
 	if gift == "Haven" then
 		player.Character:SetAttribute("HasHaven", false)
 	end
@@ -293,6 +334,12 @@ net:Connect("GiftRemoved", function(player, gift)
 
 	if gift == "Unearthly_Metal" then
 		resistance -= 2
+	end
+
+	if gift == "Favouritism" then
+		for _, pickup in ipairs(ReplicatedStorage.Assets.Models.Favoritism:GetChildren()) do
+			pickup.Parent = ReplicatedStorage.Assets.Models.WeaponPickups
+		end
 	end
 
 	humanoid:SetAttribute("Resistance", resistance)

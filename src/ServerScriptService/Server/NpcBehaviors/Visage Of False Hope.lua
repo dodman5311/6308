@@ -914,6 +914,7 @@ local function onDied(npc)
 
 		task.wait(3)
 
+		workspace:SetAttribute("IsLapping", true)
 		net:RemoteEvent("DoUiAction"):FireAllClients("BossIntro", "ShowCompleted", "Visage Of False Hope")
 		net:RemoteEvent("DoUiAction"):FireAllClients("HUD", "HideBossBar")
 	end)

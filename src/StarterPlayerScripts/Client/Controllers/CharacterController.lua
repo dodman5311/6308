@@ -94,7 +94,7 @@ function module.attemptResume(index)
 	signals.ResumeGame:Fire()
 end
 
-local function loadSaveData(upgradeIndex, gameState, gameSettings, codex, inventory)
+local function loadSaveData(upgradeIndex, gameState, gameSettings, codex, inventory, retryAllowed)
 	if not Player.Character then
 		Player.CharacterAdded:Wait()
 	end
@@ -119,6 +119,11 @@ local function loadSaveData(upgradeIndex, gameState, gameSettings, codex, invent
 
 		local perkPack = perkPacks[index]
 
+		workspace:SetAttribute(
+			"FunValueReduction",
+			workspace:GetAttribute("FunValueReduction") + perkPack.Config.FunValueReduction
+		)
+
 		if perkPack["Inferior"] then
 			for perkName, perkData in pairs(perkPack.Inferior) do
 				Gifts.Perks[perkName] = perkData
@@ -133,8 +138,11 @@ local function loadSaveData(upgradeIndex, gameState, gameSettings, codex, invent
 	end
 
 	for _, perkName in ipairs(gameState["PerkList"] or {}) do
-		giftService.AddGift(perkName)
+		giftService.AddGift(perkName, true)
 	end
+
+	Player:SetAttribute("RetryAllowed", retryAllowed)
+	workspace:SetAttribute("FunValue", gameState.FunValue or 0)
 
 	-- if gameState["MaxHealth"] and Player.Character:WaitForChild("Humanoid") then
 	-- 	Player.Character.Humanoid.MaxHealth = gameState.MaxHealth
@@ -301,21 +309,31 @@ local function deathEffect()
 end
 
 function module:OnDied()
-	kiosk.tickets = 0
-	ChanceService.luck = 0
 	cardService:ClearCards()
 
 	if workspace:GetAttribute("TotalScore") >= (workspace:GetAttribute("DeathCount") + 1) * 400 then -- req check
 		workspace:SetAttribute("IsInReq", true) -- client reading
+	else
+		kiosk.tickets = 0
+		ChanceService.luck = 0
 	end
 
 	deathEffect()
 	UIService.doUiAction("HUD", "HideBossBar")
+
+	if Player:GetAttribute("RetryAllowed") then
+		UIService.doUiAction("HUD", "ActivateGift", "That Won't Work")
+		UIService.doUiAction("ThatWontWork", "ShowScreen")
+		Player:SetAttribute("RetryAllowed", false)
+		net:RemoteEvent("ProceedToNextLevel"):FireServer(nil, false, math.ceil(workspace:GetAttribute("Level") - 1))
+		return
+	end
+
 	UIService.doUiAction("DeathScreen", "ShowDeathScreen")
 	net:RemoteEvent("OnPlayerDied"):FireServer()
 end
 
-local function onGiftAdded(gift)
+local function onGiftAdded(gift, loaded)
 	if not Player.Character then
 		return
 	end
@@ -331,6 +349,10 @@ local function onGiftAdded(gift)
 
 	if gift == "SpeedDemon" then
 		humanoid.WalkSpeed += 6.25
+	end
+
+	if gift == "That Won't Work" and not loaded then
+		Player:SetAttribute("RetryAllowed", true)
 	end
 end
 
@@ -532,6 +554,8 @@ local function enterLevel()
 		Souls = soulsService.Souls,
 		TotalScore = workspace:GetAttribute("TotalScore"),
 
+		IsLapping = workspace:GetAttribute("IsLapping"),
+
 		critChances = weaponService.critChances,
 
 		Luck = ChanceService.luck,
@@ -670,6 +694,10 @@ local function ExitSequence(levelData, level, stageBoss, miniBoss, stage, toReq:
 	else
 		net:RemoteEvent("ProceedToNextLevel"):FireServer()
 	end
+
+	if giftService.CheckGift("That Won't Work") then
+		Player:SetAttribute("RetryAllowed", true)
+	end
 end
 
 signals.LoadSavedDataFromClient:Connect(loadSaveData)
@@ -722,6 +750,12 @@ signals.ResumeGame:Connect(function()
 	for _, particle in ipairs(CollectionService:GetTagged("Particle")) do
 		particle.TimeScale = 1
 	end
+end)
+
+signals.AddFunBucks:Connect(function()
+	local funValue = 5
+	net:RemoteEvent("RecieveFunBucks")
+		:FireServer(math.round(funValue - (funValue * (workspace:GetAttribute("FunValueReduction") / 100))))
 end)
 
 giftService.OnGiftAdded:Connect(onGiftAdded)
@@ -783,6 +817,11 @@ end)
 GuiService.MenuClosed:Connect(function()
 	module.attemptResume("RegPause")
 	UIService.doUiAction("Paused", "Pause", false)
+end)
+
+Player:GetAttributeChangedSignal("RetryAllowed"):Connect(function(value)
+	UIService.doUiAction("HUD", "UpdateGiftProgress", "That Won't Work", Player:GetAttribute("RetryAllowed") and 1 or 0)
+	net:RemoteEvent("SaveData"):FireServer("RetryAllowed", Player:GetAttribute("RetryAllowed"))
 end)
 
 return module

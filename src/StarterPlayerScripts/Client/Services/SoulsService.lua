@@ -117,7 +117,12 @@ function module.DropSoul(position, chanceModifier)
 end
 
 local function checkProtected()
-	net:RemoteEvent("CheckProtected"):FireServer(module.Souls, ironWillActive)
+	local souls = module.Souls
+	if GiftsService.CheckGift("Leach") or GiftsService.CheckGift("Drav_Is_Dead") then
+		souls = 0
+	end
+
+	net:RemoteEvent("CheckProtected"):FireServer(souls, ironWillActive)
 end
 
 local function checkIronWill()
@@ -227,6 +232,10 @@ end
 GiftsService.OnGiftAdded:Connect(function(gift)
 	if gift == "Iron_Will" then
 		checkIronWill()
+	end
+
+	if gift == "Drav_Is_Dead" or gift == "Leach" then
+		checkProtected()
 	end
 end)
 

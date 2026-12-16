@@ -102,6 +102,18 @@ module.Presets = {
 		Model = "BladeProjectile",
 	},
 
+	Cleaver = {
+		Speed = 100,
+		LifeTime = 5,
+		Info = {
+			Dropping = 0.25,
+			Size = 2,
+		},
+		Damage = 1,
+		Piercing = 1,
+		Model = "CleaverProjectile",
+	},
+
 	BloodyMaryBlade = {
 		Speed = 85,
 		LifeTime = 7,

@@ -1,5 +1,6 @@
 local module = {
 	UpgradeIndex = 0,
+	RemoveGifts = true,
 }
 
 --// Services
@@ -36,7 +37,7 @@ function module.CheckCardStack(cardName: string): number
 	return CardService:CheckCardStack(cardName)
 end
 
-function module.AddGift(gift)
+function module.AddGift(gift, loaded)
 	if module.CheckGift(gift) or module.CheckGift("Drav_Is_Dead") then
 		return
 	end
@@ -61,7 +62,7 @@ function module.AddGift(gift)
 	end
 
 	UIService.doUiAction("HUD", "AddGift", giftData.Icon, gift)
-	module.OnGiftAdded:Fire(gift, giftData)
+	module.OnGiftAdded:Fire(gift, giftData, loaded)
 	net:RemoteEvent("GiftAdded"):FireServer(gift, giftData)
 end
 
@@ -76,7 +77,9 @@ local function ClearGifts()
 end
 
 function module:OnDied()
-	ClearGifts()
+	if not player:GetAttribute("RetryAllowed") then
+		ClearGifts()
+	end
 end
 
 --signals.AddGift:Connect(AddGift)
