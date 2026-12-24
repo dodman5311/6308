@@ -229,6 +229,10 @@ function module:OnSpawn()
 	checkProtected()
 end
 
+function module:OnDied()
+	module.RemoveSoul(module.Souls)
+end
+
 GiftsService.OnGiftAdded:Connect(function(gift)
 	if gift == "Iron_Will" then
 		checkIronWill()

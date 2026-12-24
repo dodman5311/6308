@@ -265,14 +265,14 @@ function module:GameInit()
 end
 
 local function toggleConsole()
-	if inGui then
-		closeGui()
-	else
-		openGui()
-	end
+	-- if inGui then
+	-- 	closeGui()
+	-- else
+	-- 	openGui()
+	-- end
 
-	inGui = not inGui
-	UserInputService.MouseIconEnabled = inGui
+	-- inGui = not inGui
+	-- UserInputService.MouseIconEnabled = inGui
 end
 
 local menuTimer = Timer:new("OpenMenu", 1, function()

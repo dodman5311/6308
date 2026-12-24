@@ -400,23 +400,25 @@ local function randomizeWeaponStats()
 		if typeof(rs) == "NumberRange" then
 			local number = rng:NextNumber(rs.Min, rs.Max)
 
-			if statName == "Damage" or statName == "SplashDamage" then
-				module.weaponData[statName] = math.round((module.weaponData[statName] * number) * 10) / 10
-			elseif statName == "BulletCount" then
-				module.weaponData[statName] = math.round(module.weaponData[statName] * number)
+			if statName == "BulletCount" or statName == "Damage" or statName == "SplashDamage" then
+				module.weaponData[statName] = math.floor(module.weaponData[statName] * number)
 			else
 				module.weaponData[statName] *= number
 			end
 		else
 			module.weaponData[statName] = rs[math.random(1, #rs)]
 		end
+
+		if statName == "Damage" and module.weaponData[statName] == 0 then
+			module.weaponData[statName] = 0.5
+		end
 	end
 
 	module.weaponData.Recoil = {
-		RecoilVector = Vector3.new(rng:NextNumber(0, 10), rng:NextNumber(0, 10), rng:NextNumber(0, 10)),
+		RecoilVector = Vector3.new(rng:NextNumber(-10, 10), rng:NextNumber(-10, 10), rng:NextNumber(-10, 10)),
 		RandomVector = Vector3.new(rng:NextNumber(0, 10), rng:NextNumber(0, 10), rng:NextNumber(0, 10)),
 		Magnitude = rng:NextNumber(0, 1),
-		Speed = rng:NextNumber(0, 1),
+		Speed = rng:NextNumber(0.15, 1.5),
 	}
 end
 
@@ -2431,8 +2433,8 @@ function module.Fire()
 	end
 
 	if GiftsService.CheckGift("Red") then
-		module.UpdateAmmo(0)
 		module.FireProjectile("LazerusPlasma", 0, 2, 0)
+		module.UpdateAmmo(0)
 	end
 
 	if currentAmmo <= 0 then

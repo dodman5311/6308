@@ -567,6 +567,7 @@ function module.showDescription(frame, gift)
 
 	if gift then
 		sfx.Show_Description:Play()
+		frame.Desc.Visible = true
 		frame.Desc.Text = gift.Desc
 
 		util.tween(frame.Desc, ti, { TextTransparency = 0 }, true)
@@ -593,6 +594,7 @@ function module.showDescription(frame, gift)
 
 	util.tween(frame.Fade, ti, { BackgroundTransparency = 0 }, true)
 	frame.Desc.TextTransparency = 1
+	frame.Desc.Visible = false
 	frame.ClickPrompt.TextTransparency = 1
 
 	frame.Frame.Visible = false
