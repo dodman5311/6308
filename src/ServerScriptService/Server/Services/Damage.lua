@@ -54,9 +54,11 @@ function module.dealDamage(_, subject, amount, element)
 
 	local fHealth = humanoid.Health - amount
 
-	if fHealth <= humanoid.MaxHealth then
+	if fHealth <= humanoid.MaxHealth or amount < 0 then
 		humanoid:TakeDamage(amount)
 	end
+
+	humanoid.Health = math.clamp(humanoid.Health, 0, humanoid.MaxHealth)
 
 	if
 		not humanoid:HasTag("Souless")

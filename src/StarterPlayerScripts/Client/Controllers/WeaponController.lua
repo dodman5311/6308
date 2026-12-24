@@ -526,9 +526,9 @@ function module.EquipWeapon(weaponName, pickupType, element, extraAmmo, hasReloa
 		ammoToAdd += module.weaponData.Ammo * 0.75
 	end
 
-	if GiftsService.CheckGift("Red") then
-		ammoToAdd -= module.weaponData.Ammo * 0.9
-	end
+	-- if GiftsService.CheckGift("Red") then
+	-- 	ammoToAdd -= module.weaponData.Ammo * 0.9
+	-- end
 
 	ammoToAdd += GiftsService.CheckCardStack("10_of_Spades")
 	ammoToAdd += GiftsService.CheckCardStack("Jack_of_Spades") * 2
@@ -773,9 +773,9 @@ local function completeReload(magSize)
 		ammoToSet += magSize * 0.75
 	end
 
-	if GiftsService.CheckGift("Red") then
-		ammoToSet -= magSize * 0.9
-	end
+	-- if GiftsService.CheckGift("Red") then
+	-- 	ammoToSet -= magSize * 0.9
+	-- end
 
 	module.UpdateAmmo(ammoToSet)
 	module.UpdateSlot()
@@ -2264,10 +2264,6 @@ function module.Fire()
 		return
 	end
 
-	if GiftsService.CheckGift("Red") then
-		module.FireProjectile("LazerusPlasma", 0, 2, 0)
-	end
-
 	if acts:checkAct("IsBlocking", "Reloading") or currentAmmo == 0 then
 		return
 	end
@@ -2432,6 +2428,11 @@ function module.Fire()
 			module.weaponData.Recoil.Magnitude,
 			module.weaponData.Recoil.Speed
 		)
+	end
+
+	if GiftsService.CheckGift("Red") then
+		module.UpdateAmmo(0)
+		module.FireProjectile("LazerusPlasma", 0, 2, 0)
 	end
 
 	if currentAmmo <= 0 then
