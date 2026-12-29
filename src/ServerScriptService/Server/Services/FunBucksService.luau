@@ -3,7 +3,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage.Packages.Net)
 
-local FunBucks = {}
+local FunBucks = {
+	FunBucksToAdd = 0,
+}
 
 local function LoadData(player: Player, dataStore: DataStore) -- load data
 	local foundData
@@ -64,13 +66,20 @@ local function CheckFunBucks(player: Player): number
 	return funBucks
 end
 
-function FunBucks:GameInit()
-	Net:Connect("RecieveFunBucks", function(player: Player, amount: number)
-		local funBucks = CheckFunBucks(player)
-		player:SetAttribute("FunBucks", funBucks + amount)
-		print(player:GetAttribute("FunBucks"))
-	end)
+function FunBucks.RecieveFunBucks(player: Player, amount: number)
+	local funBucks = CheckFunBucks(player)
+	player:SetAttribute("FunBucks", funBucks + amount)
+	print(player:GetAttribute("FunBucks"))
+end
 
+function FunBucks:CommitFunBucks(player: Player)
+	local funBucksRecieved = self.FunBucksToAdd
+	self.FunBucksToAdd = 0
+	self.RecieveFunBucks(player, funBucksRecieved)
+	return funBucksRecieved
+end
+
+function FunBucks:GameInit()
 	Net:Connect("SpendFunBucks", function(player: Player, amount: number)
 		local funBucks = CheckFunBucks(player)
 		player:SetAttribute("FunBucks", math.max(0, funBucks - amount))
@@ -83,6 +92,11 @@ function FunBucks:GameInit()
 		print(funBucks, "saved")
 
 		StoreFunBucks(player, funBucks)
+	end)
+
+	Players.PlayerAdded:Connect(function(player: Player)
+		local funBucks = CheckFunBucks(player)
+		player:SetAttribute("FunBucks", funBucks)
 	end)
 end
 

@@ -93,6 +93,8 @@ function module.Init(player, ui, frame)
 
 	local SLock = false
 
+	frame.FunBucks.Count.Text = player:GetAttribute("FunBucks")
+
 	ComboValue.Changed:Connect(function(value)
 		frame.Combo.Amount.Text = "X" .. value
 
@@ -251,7 +253,24 @@ function module.ShowLevelEnd(player, ui, frame, levelData)
 
 	awardSouls(frame, tonumber(frame.Score.Amount.Text), 300)
 
-	task.wait(2)
+	if levelData.FunBucks > 0 then
+		local ti_14 = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+
+		frame.FunBucks.Size = UDim2.fromScale(0.15, 0.15)
+		frame.FunBucks.Rotation = -5
+
+		frame.FunBucks.AddedAmount.Text = "+" .. levelData.FunBucks
+		frame.FunBucks.AddedAmount.TextTransparency = 0
+		frame.FunBucks.AddedAmount.UIStroke.Transparency = 0
+
+		frame.FunBucks.Count.Text = player:GetAttribute("FunBucks")
+
+		util.tween(frame.FunBucks.AddedAmount, TweenInfo.new(2), { TextTransparency = 1 })
+		util.tween(frame.FunBucks.AddedAmount.UIStroke, TweenInfo.new(2), { Transparency = 1 })
+		util.tween(frame.FunBucks, ti_14, { Size = UDim2.fromScale(0.115, 0.115), Rotation = 0 }, true)
+	end
+
+	task.wait(1.5)
 
 	task.delay(0.5, function()
 		frame.Frame.GroupTransparency = 1

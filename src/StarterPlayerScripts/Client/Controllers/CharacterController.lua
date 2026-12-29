@@ -667,7 +667,7 @@ local function exitS2(extraSouls, level, stageBoss, miniBoss)
 	end
 end
 
-local function ExitSequence(levelData, level, stageBoss, miniBoss, stage, toReq: boolean?)
+local function ExitSequence(levelData, level, addedFunBucks, stageBoss, miniBoss, stage, toReq: boolean?)
 	UIService.doUiAction("HUD", "HideRCoins")
 
 	module.attemptPause("EndPause")
@@ -750,12 +750,6 @@ signals.ResumeGame:Connect(function()
 	for _, particle in ipairs(CollectionService:GetTagged("Particle")) do
 		particle.TimeScale = 1
 	end
-end)
-
-signals.AddFunBucks:Connect(function()
-	local funValue = 5
-	net:RemoteEvent("RecieveFunBucks")
-		:FireServer(math.round(funValue - (funValue * (workspace:GetAttribute("FunValueReduction") / 100))))
 end)
 
 giftService.OnGiftAdded:Connect(onGiftAdded)

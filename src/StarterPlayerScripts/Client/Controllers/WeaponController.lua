@@ -1112,13 +1112,6 @@ local function awardKill(model: Model, position)
 		UIService.doUiAction("HUD", "ActivateGift", "Aggressive_Forgery")
 	end
 
-	local droppedFunValue = model:GetAttribute("FunValue")
-	if droppedFunValue and not workspace:GetAttribute("IsLapping") then
-		for i = 1, math.random(droppedFunValue.Min, droppedFunValue.Max) do
-			dropService.CreateDrop(position, "FunBucks")
-		end
-	end
-
 	if
 		GiftsService.CheckGift("Uber_Charge")
 		and model:GetAttribute("Electricity")

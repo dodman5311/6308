@@ -38,11 +38,6 @@ function module.Init(player: Player, ui, frame)
 	task.delay(1, function()
 		StarterGui:SetCore("BadgesNotificationsActive", false)
 	end)
-
-	player:GetAttributeChangedSignal("FunBucks"):Connect(function()
-		print("Changed")
-		module.ShowFunBucksAdded(player, ui, frame)
-	end)
 end
 
 function module.Cleanup(player, ui, frame) end

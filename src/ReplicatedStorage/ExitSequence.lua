@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local FunBucksService = require(ServerScriptService.Server.Services.FunBucksService)
 local Globals = require(ReplicatedStorage.Shared.Globals)
 local MapService = require(ServerScriptService.Server.Services.MapService)
 local dataStore = require(Globals.Server.Services.DataStore)
@@ -80,12 +81,14 @@ module.Exit = function(player, start_time, stage_number, level_number, bossBeate
 		workspace:SetAttribute("TotalScore", 0)
 	end
 
+	local addedFunBucks = FunBucksService:CommitFunBucks(player)
 	local levelData = {
 		Name = bossBeaten or title .. " : " .. level_number,
 		TimeTaken = math.round(os.clock() - start_time),
 		EnemiesKilled = reverse(enemyCount, spawnedEnemies) * 100,
 		ArenasCompleted = arenaCount / spawnedArenas * 100,
 		MaxCombo = comboCount,
+		FunBucks = addedFunBucks,
 	}
 
 	if stage_number ~= 0 then

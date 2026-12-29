@@ -28,7 +28,6 @@ local signals = {
 	ClearGifts = signal.new(),
 	AddAmmo = signal.new(),
 	AddCard = signal.new(),
-	AddFunBucks = signal.new(),
 	AddCleaver = signal.new(),
 	PauseGame = signal.new(),
 	ResumeGame = signal.new(),

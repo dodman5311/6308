@@ -15,6 +15,8 @@ local net = require(Globals.Packages.Net)
 
 --// Values
 
+local reconciliationFunctions = {}
+
 --// Functions
 local function LoadData(player: Player, dataStore: DataStore) -- load data
 	local foundData
@@ -52,19 +54,25 @@ function module.SaveData(player, dataStoreName, value)
 	print(dataStoreName, "saved in", os.clock() - startTime)
 end
 
+local function RunReconciliation(gamestate)
+	local verion = gamestate.Version or 0
+end
+
 function module.LoadGameData(player)
 	local startTime = os.clock()
+
+	local gameState = LoadData(player, DataStoreService:GetDataStore("PlayerGameState")) or {}
+	RunReconciliation(gameState)
 
 	local deathCount = LoadData(player, DataStoreService:GetDataStore("PlayerDeathCount")) or 0
 	local storedScore = LoadData(player, DataStoreService:GetDataStore("PlayerStoredScore")) or 0
 	local totalScore = LoadData(player, DataStoreService:GetDataStore("PlayerTotalScore")) or 0
 
 	local inventory = LoadData(player, DataStoreService:GetDataStore("PlayerInventory")) or {}
-	print(inventory)
 
 	local upgrades = LoadData(player, DataStoreService:GetDataStore("ShopUpgrades")) or {}
 	local gameSettings = LoadData(player, DataStoreService:GetDataStore("PlayerSettings")) or {}
-	local gameState = LoadData(player, DataStoreService:GetDataStore("PlayerGameState")) or {}
+
 	local furthestLevel = LoadData(player, DataStoreService:GetDataStore("PlayerFurthestLevel")) or 0
 	local retryAllowed = LoadData(player, DataStoreService:GetDataStore("RetryAllowed") or false)
 	local codex = LoadData(player, DataStoreService:GetDataStore("PlayerCodex")) or {}
@@ -73,8 +81,8 @@ function module.LoadGameData(player)
 
 	module.gameState = gameState
 
-	mapService.CurrentStage = math.floor(gameState["Stage"] and math.clamp(gameState["Stage"], 1, math.huge) or 1)
-	mapService.CurrentLevel = math.floor(gameState["Level"] and math.clamp(gameState["Level"], 1, math.huge) or 1)
+	mapService.CurrentStage = math.floor(gameState["Stage"] and math.max(gameState["Stage"], 1) or 1)
+	mapService.CurrentLevel = math.floor(gameState["Level"] and math.max(gameState["Level"], 1) or 1)
 
 	player:SetAttribute("MaxHealth", 5)
 	player:SetAttribute("StartingMaxHealth", gameState["MaxHealth"] or 5)

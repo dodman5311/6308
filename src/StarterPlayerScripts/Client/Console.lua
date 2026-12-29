@@ -259,20 +259,31 @@ end
 
 --// Main //--
 
+local devs = {
+	72859198, -- dodman
+	2211823082, -- creamsoda
+	1744319240, -- noodles
+	10718003708, -- hidden
+}
+
 function module:GameInit()
 	setUpGui()
 	closeGui()
 end
 
 local function toggleConsole()
-	-- if inGui then
-	-- 	closeGui()
-	-- else
-	-- 	openGui()
-	-- end
+	if not table.find(devs, player.UserId) then
+		return
+	end
 
-	-- inGui = not inGui
-	-- UserInputService.MouseIconEnabled = inGui
+	if inGui then
+		closeGui()
+	else
+		openGui()
+	end
+
+	inGui = not inGui
+	UserInputService.MouseIconEnabled = inGui
 end
 
 local menuTimer = Timer:new("OpenMenu", 1, function()

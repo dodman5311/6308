@@ -5,8 +5,10 @@ local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 --// Instances
+local FunBucksService = require(ServerScriptService.Server.Services.FunBucksService)
 local Globals = require(ReplicatedStorage.Shared.Globals)
 
 local Enemies = ReplicatedStorage.Enemies
@@ -233,9 +235,16 @@ function NpcEvents.OnSpawned(npc, actions)
 end
 
 function NpcEvents.OnDied(npc, actions)
-	local _, humanoid = unpackNpcInstance(npc)
+	local model, humanoid = unpackNpcInstance(npc)
 
 	humanoid.Died:Connect(function()
+		local droppedFunValue = model:GetAttribute("FunValue")
+		if droppedFunValue and not workspace:GetAttribute("IsLapping") then
+			local funValue = 5
+			local fartValue = math.round(funValue - (funValue * (workspace:GetAttribute("FunValueReduction") / 100)))
+			FunBucksService.FunBucksToAdd += math.random(droppedFunValue.Min, droppedFunValue.Max) * fartValue
+		end
+
 		doActions(npc, actions)
 	end)
 end
@@ -259,6 +268,7 @@ function module:GetNpcFromModel(model)
 			return npc
 		end
 	end
+	return
 end
 
 function module.new(NPCType)
