@@ -667,7 +667,7 @@ local function exitS2(extraSouls, level, stageBoss, miniBoss)
 	end
 end
 
-local function ExitSequence(levelData, level, addedFunBucks, stageBoss, miniBoss, stage, toReq: boolean?)
+local function ExitSequence(levelData, level, stageBoss, miniBoss, stage, toReq: boolean?)
 	UIService.doUiAction("HUD", "HideRCoins")
 
 	module.attemptPause("EndPause")

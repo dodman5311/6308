@@ -114,6 +114,7 @@ local commands = {
 				dataStore.SaveData(Player, "PlayerInventory", {})
 				dataStore.SaveData(Player, "ShopUpgrades", {})
 				dataStore.SaveData(Player, "FunBucks", 0)
+				Player:SetAttribute("FunBucks", 0)
 				dataStore.SaveData(Player, "CodesRedeemed", {})
 			end,
 		},

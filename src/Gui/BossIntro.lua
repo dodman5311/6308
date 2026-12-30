@@ -139,6 +139,7 @@ end
 function module.Cleanup(player, ui, frame) end
 
 function module.ShowIntro(player, ui, frame, bossName)
+	print(bossName)
 	local ti = TweenInfo.new(0.25, Enum.EasingStyle.Linear)
 	local ti_0 = TweenInfo.new(1, Enum.EasingStyle.Linear)
 
